@@ -133,23 +133,35 @@
     <div id="nav-content">
       <div class="step active" data-target="vrm-open">
         <h3>ステップ 1: VRMを開く</h3>
-        <p>右側のVCEに .vrm ファイルをドラッグ＆ドロップしてください。</p>
+        <p>VCE画面に .vrm ファイルをドラッグ＆ドロップするか、「ファイルを開く」ボタンを押してください。</p>
       </div>
       <div class="step" data-target="mtoon-color">
         <h3>ステップ 2: 基本色を変える</h3>
-        <p>基本色のスライダーで色を変更してみましょう。</p>
+        <p>メニューから基本色のスライダーを開いて、色を変更してみましょう。</p>
       </div>
       <div class="step" data-target="watch-mode">
-        <h3>ステップ 3: 鑑賞モード</h3>
-        <p>「鑑賞モード」ボタンを確認します（ボタンが光ります）。</p>
+        <h3>ステップ 3: 鑑賞モードに入る</h3>
+        <p>画面上部にある「鑑賞モード」ボタンをクリックしてください。鑑賞モードに入ります。</p>
+      </div>
+      <div class="step" data-target="watch-sky">
+        <h3>ステップ 4: 空を選ぶ</h3>
+        <p>鑑賞モードに入ったら、まず空（スカイボックス）を選んでみましょう。コントロールパネルの「空」から選べます。</p>
       </div>
       <div class="step" data-target="vrma-preset">
-        <h3>ステップ 4: 動きのプリセット</h3>
-        <p>鑑賞モードのプリセットを開きます。</p>
+        <h3>ステップ 5: 動きのプリセットを選ぶ</h3>
+        <p>「動き」タブを開き、プリセットのプルダウンから好きな動きを選んでください。選んだだけではまだ再生されません。</p>
+      </div>
+      <div class="step" data-target="vrma-play">
+        <h3>ステップ 6: 再生ボタンを押す</h3>
+        <p>「再生」タブの「再生」ボタンを押すとアニメーションが始まります。ボタンがグレーアウトしている場合は、メイン画面の再生モードをオンにするか、プリセットを選んでください。</p>
+      </div>
+      <div class="step">
+        <h3>ステップ 7: アニメーションを止めて戻す</h3>
+        <p>止めたいときは、プリセットのプルダウンで「未選択」を選んでください。アニメーションが停止し、読み込み前の状態に戻ります。</p>
       </div>
       <div class="step" data-target="movie-start">
-        <h3>ステップ 5: 動画を書き出す</h3>
-        <p>書き出しの設定を確認して、動画を書き出します。</p>
+        <h3>ステップ 8: 動画を書き出す</h3>
+        <p>書き出しの設定を確認して、「動画を書き出す」ボタンを押してください。</p>
       </div>
     </div>
     <div id="nav-footer">
@@ -234,9 +246,9 @@
           const hMap = { left: '左', center: '中央', right: '右' };
           const v = vMap[data.vertical] || '';
           const h = hMap[data.horizontal] || '';
-          message = `VCE画面の、${h}${v}です。`;
+          message = `その項目はVCE画面の${h}${v}にあります。`;
           if (data.needsScroll) {
-            message += ' スクロールして開きました。';
+            message += ' 必要に応じてスクロールしてください。';
           }
         }
         p.textContent = message;
