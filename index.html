@@ -159,9 +159,18 @@
         <h3>ステップ 7: アニメーションを止めて戻す</h3>
         <p>止めたいときは、プリセットのプルダウンで「未選択」を選んでください。アニメーションが停止し、読み込み前の状態に戻ります。</p>
       </div>
-      <div class="step" data-target="movie-start">
+      <div class="step" data-target="movie-start" id="step-movie">
         <h3>ステップ 8: 動画を書き出す</h3>
-        <p>書き出しの設定を確認して、「動画を書き出す」ボタンを押してください。</p>
+        <p id="movie-desc">書き出しの設定を確認して、「動画を書き出す」ボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。</p>
+        <div id="movie-time-ui" style="display:none; margin-top:8px;">
+          <p style="font-size:13px; margin-bottom:6px;">録画時間は何秒にしますか？ VCEの初期設定は10秒です。</p>
+          <button id="btn-10sec" style="margin-right:6px; padding:4px 8px;">10秒のまま</button>
+          <button id="btn-custom" style="padding:4px 8px;">時間を変更</button>
+          <div id="custom-input" style="display:none; margin-top:6px;">
+            <input type="number" id="sec-input" min="1" max="300" value="10" style="width:60px; padding:2px;"> 秒
+            <button id="btn-apply-sec" style="margin-left:4px; padding:2px 6px;">決定</button>
+          </div>
+        </div>
       </div>
     </div>
     <div id="nav-footer">
@@ -215,7 +224,40 @@
             target: target
           }, VCE_ORIGIN);
         }
+
+        // ステップ8の特別処理
+        if (step.id === 'step-movie') {
+          document.getElementById('movie-time-ui').style.display = 'block';
+        }
       });
+    });
+
+    // 録画時間のUI
+    document.getElementById('btn-10sec').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('movie-desc').textContent = '10秒で書き出します。書き出しボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。';
+      document.getElementById('movie-time-ui').style.display = 'none';
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-start' }, VCE_ORIGIN);
+      }
+    });
+
+    document.getElementById('btn-custom').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('custom-input').style.display = 'block';
+    });
+
+    document.getElementById('btn-apply-sec').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sec = document.getElementById('sec-input').value || '10';
+      document.getElementById('movie-desc').textContent = `${sec}秒で書き出します。VCE側の書き出し時間の設定をこの秒数に合わせてから、書き出しボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。`;
+      document.getElementById('movie-time-ui').style.display = 'none';
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-sec' }, VCE_ORIGIN);
+        setTimeout(() => {
+          iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-start' }, VCE_ORIGIN);
+        }, 800);
+      }
     });
 
     // VCEからの準備完了を受け取る
