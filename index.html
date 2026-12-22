@@ -14,12 +14,39 @@
     }
     #navigator {
       width: 380px;
-      min-width: 300px;
+      min-width: 0;
       background: #ffffff;
       border-right: 1px solid #ddd;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: width 0.4s ease, min-width 0.4s ease;
+      position: relative;
+    }
+    #navigator.collapsed {
+      width: 0;
+      min-width: 0;
+      border-right: none;
+    }
+    #toggle-btn {
+      position: absolute;
+      top: 12px;
+      right: -36px;
+      width: 32px;
+      height: 32px;
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      font-size: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #navigator.collapsed #toggle-btn {
+      right: -36px;
     }
     #nav-header {
       padding: 16px;
@@ -67,6 +94,7 @@
 </head>
 <body>
   <aside id="navigator">
+    <button id="toggle-btn" title="ガイドを隠す/表示">◀</button>
     <div id="nav-header">VCE ナビゲーター</div>
     <div id="nav-content">
       <div class="step active" data-target="vrm-open">
@@ -104,6 +132,15 @@
   <script>
     const iframe = document.getElementById('vce-frame');
     const VCE_ORIGIN = 'https://neoujiny.github.io';
+
+    // スムーズな開閉
+    const navigatorEl = document.getElementById('navigator');
+    const toggleBtn = document.getElementById('toggle-btn');
+
+    toggleBtn.addEventListener('click', () => {
+      navigatorEl.classList.toggle('collapsed');
+      toggleBtn.textContent = navigatorEl.classList.contains('collapsed') ? '▶' : '◀';
+    });
 
     // ステップクリックで focusFeature を呼ぶ
     document.querySelectorAll('.step').forEach(step => {
