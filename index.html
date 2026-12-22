@@ -209,8 +209,37 @@
     // VCEからの準備完了を受け取る
     window.addEventListener('message', (event) => {
       if (event.origin !== VCE_ORIGIN) return;
-      if (event.data && event.data.type === 'VCE_NAVIGATOR_READY') {
+      if (event.source !== iframe.contentWindow) return;
+
+      const data = event.data;
+      if (!data) return;
+
+      if (data.type === 'VCE_NAVIGATOR_READY') {
         console.log('VCEがナビゲーターモードで準備完了しました');
+        return;
+      }
+
+      if (data.type === 'VCE_NAVIGATOR_POSITION') {
+        const step = document.querySelector(`.step[data-target="${data.target}"]`);
+        if (!step) return;
+
+        const p = step.querySelector('p');
+        if (!p) return;
+
+        let message = '';
+        if (data.found === false) {
+          message = 'その項目は、この VCE には見当たりません。';
+        } else {
+          const vMap = { top: '上のほう', middle: '真ん中あたり', bottom: '下のほう' };
+          const hMap = { left: '左', center: '中央', right: '右' };
+          const v = vMap[data.vertical] || '';
+          const h = hMap[data.horizontal] || '';
+          message = `VCE画面の、${h}${v}です。`;
+          if (data.needsScroll) {
+            message += ' スクロールして開きました。';
+          }
+        }
+        p.textContent = message;
       }
     });
   </script>
