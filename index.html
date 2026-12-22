@@ -12,6 +12,9 @@
       display: flex;
       background: #f5f5f5;
     }
+    body.nav-right {
+      flex-direction: row-reverse;
+    }
     #navigator {
       width: 380px;
       min-width: 0;
@@ -22,32 +25,59 @@
       overflow: hidden;
       transition: width 0.4s ease, min-width 0.4s ease;
     }
+    body.nav-right #navigator {
+      border-right: none;
+      border-left: 1px solid #ddd;
+    }
     #navigator.collapsed {
       width: 0;
       min-width: 0;
-      border-right: none;
+      border: none;
     }
     #toggle-btn {
       position: fixed;
-      top: 80px;
-      left: 380px;
-      width: 28px;
-      height: 48px;
+      top: 120px;
+      width: 36px;
+      height: 140px;
       background: #4a90e2;
       color: white;
       border: none;
-      border-radius: 0 6px 6px 0;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
       z-index: 100;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: left 0.4s ease, top 0.4s ease;
+      letter-spacing: 2px;
+      transition: left 0.4s ease, right 0.4s ease;
     }
-    body.nav-collapsed #toggle-btn {
+    /* 左配置時 */
+    body:not(.nav-right) #toggle-btn {
+      left: 380px;
+      border-radius: 0 6px 6px 0;
+    }
+    body:not(.nav-right).nav-collapsed #toggle-btn {
       left: 0;
-      top: 120px;
+    }
+    /* 右配置時 */
+    body.nav-right #toggle-btn {
+      right: 380px;
+      border-radius: 6px 0 0 6px;
+    }
+    body.nav-right.nav-collapsed #toggle-btn {
+      right: 0;
+    }
+    #side-switch {
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
     }
     #nav-header {
       padding: 16px;
@@ -94,9 +124,12 @@
   </style>
 </head>
 <body>
-  <button id="toggle-btn" title="ガイドを隠す/表示">◀</button>
+  <button id="toggle-btn" title="ガイドを隠す/表示">ナビゲーター</button>
   <aside id="navigator">
-    <div id="nav-header">VCE ナビゲーター</div>
+    <div id="nav-header">
+      VCE ナビゲーター
+      <button id="side-switch" title="左右を切り替え">⇄ 左右</button>
+    </div>
     <div id="nav-content">
       <div class="step active" data-target="vrm-open">
         <h3>ステップ 1: VRMを開く</h3>
@@ -137,11 +170,23 @@
     // スムーズな開閉
     const navigatorEl = document.getElementById('navigator');
     const toggleBtn = document.getElementById('toggle-btn');
+    const sideSwitch = document.getElementById('side-switch');
+
+    // 左右の設定を読み込み（デフォルトは左）
+    let isRight = localStorage.getItem('vceNavSide') === 'right';
+    if (isRight) document.body.classList.add('nav-right');
 
     toggleBtn.addEventListener('click', () => {
       navigatorEl.classList.toggle('collapsed');
       document.body.classList.toggle('nav-collapsed');
-      toggleBtn.textContent = navigatorEl.classList.contains('collapsed') ? '▶' : '◀';
+    });
+
+    // 左右切り替え
+    sideSwitch.addEventListener('click', () => {
+      isRight = !isRight;
+      document.body.classList.toggle('nav-right', isRight);
+      localStorage.setItem('vceNavSide', isRight ? 'right' : 'left');
+      // 開閉状態は維持
     });
 
     // ステップクリックで focusFeature を呼ぶ
