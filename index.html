@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VCE ナビゲーター</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      background: #f5f5f5;
+    }
+    #navigator {
+      width: 380px;
+      min-width: 300px;
+      background: #ffffff;
+      border-right: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #nav-header {
+      padding: 16px;
+      background: #4a90e2;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    #nav-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .step {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border-left: 4px solid #4a90e2;
+      cursor: pointer;
+    }
+    .step h3 { font-size: 15px; margin-bottom: 6px; color: #333; }
+    .step p { font-size: 13px; color: #555; line-height: 1.5; }
+    .step.active {
+      background: #e8f4fd;
+      border-left-color: #1a73e8;
+    }
+    #nav-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #ddd;
+      font-size: 12px;
+      color: #888;
+    }
+    #vce-container {
+      flex: 1;
+      position: relative;
+      background: #222;
+    }
+    #vce-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <aside id="navigator">
+    <div id="nav-header">VCE ナビゲーター</div>
+    <div id="nav-content">
+      <div class="step active" data-target="vrm-open">
+        <h3>ステップ 1: VRMを開く</h3>
+        <p>右側のVCEに .vrm ファイルをドラッグ＆ドロップしてください。</p>
+      </div>
+      <div class="step" data-target="mtoon-color">
+        <h3>ステップ 2: 基本色を変える</h3>
+        <p>基本色のスライダーで色を変更してみましょう。</p>
+      </div>
+      <div class="step" data-target="watch-mode">
+        <h3>ステップ 3: 鑑賞モード</h3>
+        <p>「鑑賞モード」ボタンを確認します（ボタンが光ります）。</p>
+      </div>
+      <div class="step" data-target="vrma-preset">
+        <h3>ステップ 4: 動きのプリセット</h3>
+        <p>鑑賞モードのプリセットを開きます。</p>
+      </div>
+      <div class="step" data-target="movie-start">
+        <h3>ステップ 5: 動画を書き出す</h3>
+        <p>書き出しの設定を確認して、動画を書き出します。</p>
+      </div>
+    </div>
+    <div id="nav-footer">
+      focusFeature 対応版
+    </div>
+  </aside>
+
+  <main id="vce-container">
+    <iframe id="vce-frame"
+            src="https://neoujiny.github.io/VRM-Color-Editor/?navigator=1"
+            title="VRM Color Editor (Navigator Mode)"></iframe>
+  </main>
+
+  <script>
+    const iframe = document.getElementById('vce-frame');
+    const VCE_ORIGIN = 'https://neoujiny.github.io';
+
+    // ステップクリックで focusFeature を呼ぶ
+    document.querySelectorAll('.step').forEach(step => {
+      step.addEventListener('click', () => {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        step.classList.add('active');
+
+        const target = step.dataset.target;
+        if (iframe.contentWindow && target) {
+          iframe.contentWindow.postMessage({
+            type: 'VCE_NAVIGATOR',
+            action: 'focusFeature',
+            target: target
+          }, VCE_ORIGIN);
+        }
+      });
+    });
+
+    // VCEからの準備完了を受け取る
+    window.addEventListener('message', (event) => {
+      if (event.origin !== VCE_ORIGIN) return;
+      if (event.data && event.data.type === 'VCE_NAVIGATOR_READY') {
+        console.log('VCEがナビゲーターモードで準備完了しました');
+      }
+    });
+  </script>
+</body>
+</html>
