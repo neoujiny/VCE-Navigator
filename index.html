@@ -238,7 +238,11 @@
       document.getElementById('movie-desc').textContent = '10秒で書き出します。書き出しボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。';
       document.getElementById('movie-time-ui').style.display = 'none';
       if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-start' }, VCE_ORIGIN);
+        iframe.contentWindow.postMessage({
+          type: 'VCE_NAVIGATOR',
+          action: 'setMovieSec',
+          seconds: 10
+        }, VCE_ORIGIN);
       }
     });
 
@@ -249,14 +253,17 @@
 
     document.getElementById('btn-apply-sec').addEventListener('click', (e) => {
       e.stopPropagation();
-      const sec = document.getElementById('sec-input').value || '10';
-      document.getElementById('movie-desc').textContent = `${sec}秒で書き出します。VCE側の書き出し時間の設定をこの秒数に合わせてから、書き出しボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。`;
+      let sec = parseInt(document.getElementById('sec-input').value, 10) || 10;
+      if (sec < 1) sec = 1;
+      if (sec > 60) sec = 60;
+      document.getElementById('movie-desc').textContent = `${sec}秒で書き出します。書き出しボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。`;
       document.getElementById('movie-time-ui').style.display = 'none';
       if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-sec' }, VCE_ORIGIN);
-        setTimeout(() => {
-          iframe.contentWindow.postMessage({ type: 'VCE_NAVIGATOR', action: 'focusFeature', target: 'movie-start' }, VCE_ORIGIN);
-        }, 800);
+        iframe.contentWindow.postMessage({
+          type: 'VCE_NAVIGATOR',
+          action: 'setMovieSec',
+          seconds: sec
+        }, VCE_ORIGIN);
       }
     });
 
