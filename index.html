@@ -145,6 +145,7 @@
       <div id="goal-select">
         <h3 style="margin-bottom:12px;">何をしたいですか？</h3>
         <p style="font-size:13px; color:#555; margin-bottom:12px;">目的を選ぶと、必要なステップだけを案内します。</p>
+        <button id="enable-audio" style="margin-bottom:12px; padding:6px 12px; background:#4a90e2; color:white; border:none; border-radius:4px; cursor:pointer;">🔊 音声をオンにする</button>
         <div class="goal-option" data-goal="browse">
           <strong>モデルを見てみたい</strong>
           <p style="font-size:12px; margin:4px 0 0;">鑑賞モードで空やシーンを楽しむ</p>
@@ -259,6 +260,18 @@
       // 開閉状態は維持
     });
 
+    // 音声を明示的に有効化
+    document.getElementById('enable-audio').addEventListener('click', () => {
+      const welcome = document.getElementById('voice-welcome');
+      if (welcome) {
+        welcome.play().then(() => {
+          console.log('音声が有効になりました');
+          document.getElementById('enable-audio').textContent = '🔊 音声オン';
+          document.getElementById('enable-audio').disabled = true;
+        }).catch(err => console.warn(err));
+      }
+    });
+
     // 目的選択の処理
     document.querySelectorAll('.goal-option').forEach(opt => {
       opt.addEventListener('click', () => {
@@ -272,9 +285,16 @@
           step.style.display = goals.includes(goal) ? 'block' : 'none';
         });
 
-        // ウェルカムボイスを再生
+        // ウェルカムボイスを再生（エラーを表示）
         const welcome = document.getElementById('voice-welcome');
-        if (welcome) welcome.play().catch(() => {});
+        if (welcome) {
+          welcome.play().then(() => {
+            console.log('ウェルカムボイス再生開始');
+          }).catch(err => {
+            console.warn('ボイス再生に失敗:', err);
+            // ユーザーに通知する場合はここにUIを追加可能
+          });
+        }
       });
     });
 
@@ -305,10 +325,12 @@
 
         // 特定ステップでボイス再生
         if (target === 'watch-mode') {
-          document.getElementById('voice-watch').play().catch(() => {});
+          const v = document.getElementById('voice-watch');
+          if (v) v.play().catch(err => console.warn('watch voice error:', err));
         }
         if (target === 'watch-sky') {
-          document.getElementById('voice-sky').play().catch(() => {});
+          const v = document.getElementById('voice-sky');
+          if (v) v.play().catch(err => console.warn('sky voice error:', err));
         }
       });
     });
