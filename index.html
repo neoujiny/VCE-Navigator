@@ -91,13 +91,20 @@
       overflow-y: auto;
       padding: 16px;
     }
-    .step {
-      margin-bottom: 16px;
+    .goal-option {
+      margin-bottom: 10px;
       padding: 12px;
-      background: #f9f9f9;
+      background: #f0f7ff;
       border-radius: 8px;
-      border-left: 4px solid #4a90e2;
+      border: 1px solid #cce0ff;
       cursor: pointer;
+    }
+    .goal-option:hover {
+      background: #e0efff;
+    }
+    .goal-option strong {
+      display: block;
+      font-size: 14px;
     }
     .step h3 { font-size: 15px; margin-bottom: 6px; color: #333; }
     .step p { font-size: 13px; color: #555; line-height: 1.5; }
@@ -124,52 +131,94 @@
   </style>
 </head>
 <body>
-  <button id="toggle-btn" title="ガイドを隠す/表示">ナビゲーター</button>
+  <audio id="voice-welcome" src="welcome.mp3" preload="auto"></audio>
+  <audio id="voice-watch" src="step_watch.mp3" preload="auto"></audio>
+  <audio id="voice-sky" src="step_sky.mp3" preload="auto"></audio>
+  <!-- BGMは後で追加可能。音量調整用のコントロールを後で入れる -->
   <aside id="navigator">
     <div id="nav-header">
       VCE ナビゲーター
       <button id="side-switch" title="左右を切り替え">⇄ 左右</button>
     </div>
     <div id="nav-content">
-      <div class="step active" data-target="vrm-open">
-        <h3>ステップ 1: VRMを開く</h3>
-        <p>VCE画面に .vrm ファイルをドラッグ＆ドロップするか、「ファイルを開く」ボタンを押してください。</p>
+      <!-- 開始時の目的選択 -->
+      <div id="goal-select">
+        <h3 style="margin-bottom:12px;">何をしたいですか？</h3>
+        <p style="font-size:13px; color:#555; margin-bottom:12px;">目的を選ぶと、必要なステップだけを案内します。</p>
+        <div class="goal-option" data-goal="browse">
+          <strong>モデルを見てみたい</strong>
+          <p style="font-size:12px; margin:4px 0 0;">鑑賞モードで空やシーンを楽しむ</p>
+        </div>
+        <div class="goal-option" data-goal="edit">
+          <strong>色を変えて書き出したい</strong>
+          <p style="font-size:12px; margin:4px 0 0;">色変更・スタンプ・アクセサリー追加後にVRM書き出し</p>
+        </div>
+        <div class="goal-option" data-goal="movie">
+          <strong>シーンを作ってムービーにしたい</strong>
+          <p style="font-size:12px; margin:4px 0 0;">空・ステージ・動きを組み合わせて動画書き出し</p>
+        </div>
+        <div class="goal-option" data-goal="tracking">
+          <strong>カメラトラッキングで動かしたい</strong>
+          <p style="font-size:12px; margin:4px 0 0;">Webカメラや映像からモーションを取り込む</p>
+        </div>
+        <div class="goal-option" data-goal="vmc">
+          <strong>VMCで外部モーションを受信したい</strong>
+          <p style="font-size:12px; margin:4px 0 0; color:#888;">中上級者向け：外部ソフトと連携</p>
+        </div>
       </div>
-      <div class="step" data-target="mtoon-color">
-        <h3>ステップ 2: 基本色を変える</h3>
-        <p>メニューから基本色のスライダーを開いて、色を変更してみましょう。</p>
-      </div>
-      <div class="step" data-target="watch-mode">
-        <h3>ステップ 3: 鑑賞モードに入る</h3>
-        <p>画面上部にある「鑑賞モード」ボタンをクリックしてください。鑑賞モードに入ります。</p>
-      </div>
-      <div class="step" data-target="watch-sky">
-        <h3>ステップ 4: 空を選ぶ</h3>
-        <p>鑑賞モードに入ったら、まず空（スカイボックス）を選んでみましょう。コントロールパネルの「空」から選べます。</p>
-      </div>
-      <div class="step" data-target="vrma-preset">
-        <h3>ステップ 5: 動きのプリセットを選ぶ</h3>
-        <p>「動き」タブを開き、プリセットのプルダウンから好きな動きを選んでください。選んだだけではまだ再生されません。</p>
-      </div>
-      <div class="step" data-target="vrma-play">
-        <h3>ステップ 6: 再生ボタンを押す</h3>
-        <p>「再生」タブの「再生」ボタンを押すとアニメーションが始まります。ボタンがグレーアウトしている場合は、メイン画面の再生モードをオンにするか、プリセットを選んでください。</p>
-      </div>
-      <div class="step">
-        <h3>ステップ 7: アニメーションを止めて戻す</h3>
-        <p>止めたいときは、プリセットのプルダウンで「未選択」を選んでください。アニメーションが停止し、読み込み前の状態に戻ります。</p>
-      </div>
-      <div class="step" data-target="movie-start" id="step-movie">
-        <h3>ステップ 8: 動画を書き出す</h3>
-        <p id="movie-desc">書き出しの設定を確認して、「動画を書き出す」ボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。</p>
-        <div id="movie-time-ui" style="display:none; margin-top:8px;">
-          <p style="font-size:13px; margin-bottom:6px;">録画時間は何秒にしますか？ VCEの初期設定は10秒です。</p>
-          <button id="btn-10sec" style="margin-right:6px; padding:4px 8px;">10秒のまま</button>
-          <button id="btn-custom" style="padding:4px 8px;">時間を変更</button>
-          <div id="custom-input" style="display:none; margin-top:6px;">
-            <input type="number" id="sec-input" min="1" max="300" value="10" style="width:60px; padding:2px;"> 秒
-            <button id="btn-apply-sec" style="margin-left:4px; padding:2px 6px;">決定</button>
+
+      <!-- ステップ群（最初は非表示） -->
+      <div id="steps-container" style="display:none;">
+        <button id="back-to-goal" style="margin-bottom:12px; padding:4px 8px; font-size:12px;">← 目的を選び直す</button>
+        <div class="step" data-target="vrm-open" data-goals="browse,edit,movie,tracking,vmc">
+          <h3>ステップ 1: VRMを開く</h3>
+          <p>VCE画面に .vrm ファイルをドラッグ＆ドロップするか、「ファイルを開く」ボタンを押してください。</p>
+        </div>
+        <div class="step" data-target="mtoon-color" data-goals="edit">
+          <h3>ステップ: 基本色を変える</h3>
+          <p>メニューから基本色のスライダーを開いて、色を変更してみましょう。</p>
+        </div>
+        <div class="step" data-target="watch-mode" data-goals="browse,movie,tracking,vmc">
+          <h3>ステップ: 鑑賞モードに入る</h3>
+          <p>画面上部にある「鑑賞モード」ボタンをクリックしてください。</p>
+        </div>
+        <div class="step" data-target="watch-sky" data-goals="browse,movie">
+          <h3>ステップ: 空を選ぶ</h3>
+          <p>コントロールパネルの「空」からスカイボックスを選んでみましょう。</p>
+        </div>
+        <div class="step" data-target="vrma-preset" data-goals="movie,tracking">
+          <h3>ステップ: 動きのプリセットを選ぶ</h3>
+          <p>「動き」タブを開き、プリセットから好きな動きを選んでください。</p>
+        </div>
+        <div class="step" data-target="vrma-play" data-goals="movie,tracking">
+          <h3>ステップ: 再生ボタンを押す</h3>
+          <p>「再生」タブの再生ボタンを押すとアニメーションが始まります。</p>
+        </div>
+        <div class="step" data-goals="movie,tracking">
+          <h3>ステップ: アニメーションを止めて戻す</h3>
+          <p>プリセットのプルダウンで「未選択」を選ぶと停止し、元の状態に戻ります。</p>
+        </div>
+        <div class="step" data-target="movie-start" id="step-movie" data-goals="movie">
+          <h3>ステップ: 動画を書き出す</h3>
+          <p id="movie-desc">書き出しの設定を確認して、「動画を書き出す」ボタンを押してください。録画された動画はMP4ファイルとして、ダウンロードフォルダーに保存されます。</p>
+          <div id="movie-time-ui" style="display:none; margin-top:8px;">
+            <p style="font-size:13px; margin-bottom:6px;">録画時間は何秒にしますか？ VCEの初期設定は10秒です。</p>
+            <button id="btn-10sec" style="margin-right:6px; padding:4px 8px;">10秒のまま</button>
+            <button id="btn-custom" style="padding:4px 8px;">時間を変更</button>
+            <div id="custom-input" style="display:none; margin-top:6px;">
+              <input type="number" id="sec-input" min="1" max="60" value="10" style="width:60px; padding:2px;"> 秒
+              <button id="btn-apply-sec" style="margin-left:4px; padding:2px 6px;">決定</button>
+            </div>
           </div>
+        </div>
+        <!-- カメラトラッキング・VMC用の追加ステップは後で拡張 -->
+        <div class="step" data-goals="tracking">
+          <h3>ステップ: カメラトラッキングを試す</h3>
+          <p>鑑賞モードのコントロールパネルから、Webカメラまたは映像ファイルを使ったモーショントラッキングを有効にできます。</p>
+        </div>
+        <div class="step" data-goals="vmc">
+          <h3>ステップ: VMC受信を設定する</h3>
+          <p>中上級者向け機能です。外部のモーションキャプチャソフトからVMCプロトコルでデータを受信できます。コントロールパネルのVMCタブを確認してください。</p>
         </div>
       </div>
     </div>
@@ -210,6 +259,30 @@
       // 開閉状態は維持
     });
 
+    // 目的選択の処理
+    document.querySelectorAll('.goal-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const goal = opt.dataset.goal;
+        document.getElementById('goal-select').style.display = 'none';
+        document.getElementById('steps-container').style.display = 'block';
+
+        // 選んだ目的に合うステップだけ表示
+        document.querySelectorAll('#steps-container .step').forEach(step => {
+          const goals = (step.dataset.goals || '').split(',');
+          step.style.display = goals.includes(goal) ? 'block' : 'none';
+        });
+
+        // ウェルカムボイスを再生
+        const welcome = document.getElementById('voice-welcome');
+        if (welcome) welcome.play().catch(() => {});
+      });
+    });
+
+    document.getElementById('back-to-goal').addEventListener('click', () => {
+      document.getElementById('goal-select').style.display = 'block';
+      document.getElementById('steps-container').style.display = 'none';
+    });
+
     // ステップクリックで focusFeature を呼ぶ
     document.querySelectorAll('.step').forEach(step => {
       step.addEventListener('click', () => {
@@ -228,6 +301,14 @@
         // ステップ8の特別処理
         if (step.id === 'step-movie') {
           document.getElementById('movie-time-ui').style.display = 'block';
+        }
+
+        // 特定ステップでボイス再生
+        if (target === 'watch-mode') {
+          document.getElementById('voice-watch').play().catch(() => {});
+        }
+        if (target === 'watch-sky') {
+          document.getElementById('voice-sky').play().catch(() => {});
         }
       });
     });
