@@ -134,7 +134,6 @@
   <audio id="voice-welcome" src="welcome.mp3" preload="auto"></audio>
   <audio id="voice-watch" src="step_watch.mp3" preload="auto"></audio>
   <audio id="voice-sky" src="step_sky.mp3" preload="auto"></audio>
-  <!-- BGMは後で追加可能。音量調整用のコントロールを後で入れる -->
   <aside id="navigator">
     <div id="nav-header">
       VCE ナビゲーター
@@ -260,16 +259,35 @@
       // 開閉状態は維持
     });
 
-    // 音声を明示的に有効化
-    document.getElementById('enable-audio').addEventListener('click', () => {
+    // 音声アンロック（より確実な方法）
+    const audioBtn = document.getElementById('enable-audio');
+    let audioUnlocked = false;
+
+    function unlockAudio() {
       const welcome = document.getElementById('voice-welcome');
-      if (welcome) {
-        welcome.play().then(() => {
-          console.log('音声が有効になりました');
-          document.getElementById('enable-audio').textContent = '🔊 音声オン';
-          document.getElementById('enable-audio').disabled = true;
-        }).catch(err => console.warn(err));
+      if (!welcome) return;
+      welcome.currentTime = 0;
+      const playPromise = welcome.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          audioUnlocked = true;
+          audioBtn.textContent = '🔊 音声オン';
+          audioBtn.style.background = '#28a745';
+          audioBtn.disabled = true;
+          console.log('音声アンロック成功');
+        }).catch(err => {
+          console.error('再生失敗:', err);
+          audioBtn.textContent = '⚠️ もう一度押してください';
+          audioBtn.style.background = '#dc3545';
+        });
       }
+    }
+
+    audioBtn.addEventListener('click', unlockAudio);
+    // タッチデバイス対応
+    audioBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      unlockAudio();
     });
 
     // 目的選択の処理
@@ -279,21 +297,16 @@
         document.getElementById('goal-select').style.display = 'none';
         document.getElementById('steps-container').style.display = 'block';
 
-        // 選んだ目的に合うステップだけ表示
         document.querySelectorAll('#steps-container .step').forEach(step => {
           const goals = (step.dataset.goals || '').split(',');
           step.style.display = goals.includes(goal) ? 'block' : 'none';
         });
 
-        // ウェルカムボイスを再生（エラーを表示）
-        const welcome = document.getElementById('voice-welcome');
-        if (welcome) {
-          welcome.play().then(() => {
-            console.log('ウェルカムボイス再生開始');
-          }).catch(err => {
-            console.warn('ボイス再生に失敗:', err);
-            // ユーザーに通知する場合はここにUIを追加可能
-          });
+        // すでにアンロックされていれば再生
+        if (audioUnlocked) {
+          const welcome = document.getElementById('voice-welcome');
+          welcome.currentTime = 0;
+          welcome.play().catch(e => console.warn(e));
         }
       });
     });
@@ -323,14 +336,16 @@
           document.getElementById('movie-time-ui').style.display = 'block';
         }
 
-        // 特定ステップでボイス再生
-        if (target === 'watch-mode') {
-          const v = document.getElementById('voice-watch');
-          if (v) v.play().catch(err => console.warn('watch voice error:', err));
-        }
-        if (target === 'watch-sky') {
-          const v = document.getElementById('voice-sky');
-          if (v) v.play().catch(err => console.warn('sky voice error:', err));
+        // 特定ステップでボイス再生（アンロック済みの場合のみ）
+        if (audioUnlocked) {
+          if (target === 'watch-mode') {
+            const v = document.getElementById('voice-watch');
+            if (v) { v.currentTime = 0; v.play().catch(e => console.warn(e)); }
+          }
+          if (target === 'watch-sky') {
+            const v = document.getElementById('voice-sky');
+            if (v) { v.currentTime = 0; v.play().catch(e => console.warn(e)); }
+          }
         }
       });
     });
