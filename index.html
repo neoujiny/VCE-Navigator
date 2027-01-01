@@ -239,6 +239,10 @@
   </main>
 
   <script>
+    // 変数を最初に宣言
+    let audioUnlocked = false;
+    let audioBtn = null;
+
     const iframe = document.getElementById('vce-frame');
     const VCE_ORIGIN = 'https://neoujiny.github.io';
 
@@ -261,15 +265,13 @@
       isRight = !isRight;
       document.body.classList.toggle('nav-right', isRight);
       localStorage.setItem('vceNavSide', isRight ? 'right' : 'left');
-      // 開閉状態は維持
     });
 
-    // 音声アンロック（より確実な方法）
-    const audioBtn = document.getElementById('enable-audio');
-    let audioUnlocked = false;
+    // 音声ボタンの取得
+    audioBtn = document.getElementById('enable-audio');
 
     function unlockAudio() {
-      // クリック直後に視覚的フィードバック
+      if (!audioBtn) return;
       audioBtn.textContent = '🔊 処理中...';
       audioBtn.style.background = '#ffc107';
       audioBtn.disabled = true;
@@ -297,12 +299,9 @@
       }
     }
 
-    audioBtn.addEventListener('click', unlockAudio);
-    // タッチデバイス対応
-    audioBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      unlockAudio();
-    });
+    if (audioBtn) {
+      audioBtn.addEventListener('click', unlockAudio);
+    }
 
     function selectGoal(goal) {
       document.getElementById('goal-select').style.display = 'none';
