@@ -149,24 +149,24 @@
       <div id="goal-select">
         <h3 style="margin-bottom:12px;">何をしたいですか？</h3>
         <p style="font-size:13px; color:#555; margin-bottom:12px;">目的を選ぶと、必要なステップだけを案内します。</p>
-        <button id="enable-audio" style="margin-bottom:12px; padding:6px 12px; background:#4a90e2; color:white; border:none; border-radius:4px; cursor:pointer;">🔊 音声をオンにする</button>
-        <div class="goal-option" data-goal="browse">
+        <button id="enable-audio" onclick="unlockAudio()" style="margin-bottom:12px; padding:6px 12px; background:#4a90e2; color:white; border:none; border-radius:4px; cursor:pointer;">🔊 音声をオンにする</button>
+        <div class="goal-option" data-goal="browse" onclick="selectGoal('browse')">
           <strong>モデルを見てみたい</strong>
           <p style="font-size:12px; margin:4px 0 0;">鑑賞モードで空やシーンを楽しむ</p>
         </div>
-        <div class="goal-option" data-goal="edit">
+        <div class="goal-option" data-goal="edit" onclick="selectGoal('edit')">
           <strong>色を変えて書き出したい</strong>
           <p style="font-size:12px; margin:4px 0 0;">色変更・スタンプ・アクセサリー追加後にVRM書き出し</p>
         </div>
-        <div class="goal-option" data-goal="movie">
+        <div class="goal-option" data-goal="movie" onclick="selectGoal('movie')">
           <strong>シーンを作ってムービーにしたい</strong>
           <p style="font-size:12px; margin:4px 0 0;">空・ステージ・動きを組み合わせて動画書き出し</p>
         </div>
-        <div class="goal-option" data-goal="tracking">
+        <div class="goal-option" data-goal="tracking" onclick="selectGoal('tracking')">
           <strong>カメラトラッキングで動かしたい</strong>
           <p style="font-size:12px; margin:4px 0 0;">Webカメラや映像からモーションを取り込む</p>
         </div>
-        <div class="goal-option" data-goal="vmc">
+        <div class="goal-option" data-goal="vmc" onclick="selectGoal('vmc')">
           <strong>VMCで外部モーションを受信したい</strong>
           <p style="font-size:12px; margin:4px 0 0; color:#888;">中上級者向け：外部ソフトと連携</p>
         </div>
@@ -304,7 +304,25 @@
       unlockAudio();
     });
 
-    // 目的選択の処理
+    function selectGoal(goal) {
+      document.getElementById('goal-select').style.display = 'none';
+      document.getElementById('steps-container').style.display = 'block';
+
+      document.querySelectorAll('#steps-container .step').forEach(step => {
+        const goals = (step.dataset.goals || '').split(',');
+        step.style.display = goals.includes(goal) ? 'block' : 'none';
+      });
+
+      if (audioUnlocked) {
+        const welcome = document.getElementById('voice-welcome');
+        if (welcome) {
+          welcome.currentTime = 0;
+          welcome.play().catch(e => console.warn(e));
+        }
+      }
+    }
+
+    // 目的選択の処理（フォールバック）
     document.querySelectorAll('.goal-option').forEach(opt => {
       opt.addEventListener('click', () => {
         const goal = opt.dataset.goal;
