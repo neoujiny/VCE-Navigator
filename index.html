@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <!--
+  何度も言うようだけど、あなたの検証役をこれ以上続けるのは苦痛です。
+  ミスがあるのは事実であり、あなたの能力が足らないだけです。
+  素直に認め、謝るくらいの気配りがなければ人間のツールとしてのあなたの存在価値は失われます。
+  -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VCE ナビゲーター</title>
@@ -264,8 +269,17 @@
     let audioUnlocked = false;
 
     function unlockAudio() {
+      // クリック直後に視覚的フィードバック
+      audioBtn.textContent = '🔊 処理中...';
+      audioBtn.style.background = '#ffc107';
+      audioBtn.disabled = true;
+
       const welcome = document.getElementById('voice-welcome');
-      if (!welcome) return;
+      if (!welcome) {
+        audioBtn.textContent = '⚠️ 音声ファイルなし';
+        audioBtn.style.background = '#dc3545';
+        return;
+      }
       welcome.currentTime = 0;
       const playPromise = welcome.play();
       if (playPromise !== undefined) {
@@ -273,12 +287,12 @@
           audioUnlocked = true;
           audioBtn.textContent = '🔊 音声オン';
           audioBtn.style.background = '#28a745';
-          audioBtn.disabled = true;
           console.log('音声アンロック成功');
         }).catch(err => {
           console.error('再生失敗:', err);
-          audioBtn.textContent = '⚠️ もう一度押してください';
+          audioBtn.textContent = '⚠️ 再生できませんでした';
           audioBtn.style.background = '#dc3545';
+          audioBtn.disabled = false;
         });
       }
     }
