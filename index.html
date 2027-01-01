@@ -253,19 +253,23 @@
 
     // 左右の設定を読み込み（デフォルトは左）
     let isRight = localStorage.getItem('vceNavSide') === 'right';
-    if (isRight) document.body.classList.add('nav-right');
+    if (isRight && document.body) document.body.classList.add('nav-right');
 
-    toggleBtn.addEventListener('click', () => {
-      navigatorEl.classList.toggle('collapsed');
-      document.body.classList.toggle('nav-collapsed');
-    });
+    if (toggleBtn && navigatorEl) {
+      toggleBtn.addEventListener('click', () => {
+        navigatorEl.classList.toggle('collapsed');
+        document.body.classList.toggle('nav-collapsed');
+      });
+    }
 
     // 左右切り替え
-    sideSwitch.addEventListener('click', () => {
-      isRight = !isRight;
-      document.body.classList.toggle('nav-right', isRight);
-      localStorage.setItem('vceNavSide', isRight ? 'right' : 'left');
-    });
+    if (sideSwitch) {
+      sideSwitch.addEventListener('click', () => {
+        isRight = !isRight;
+        document.body.classList.toggle('nav-right', isRight);
+        localStorage.setItem('vceNavSide', isRight ? 'right' : 'left');
+      });
+    }
 
     // 音声ボタンの取得
     audioBtn = document.getElementById('enable-audio');
